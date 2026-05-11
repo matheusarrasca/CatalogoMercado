@@ -1,0 +1,19 @@
+# Build
+**/bin/
+**/obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Arquivos sensíveis - NÃO sobem pro GitHub
+**/appsettings.Development.json
+**/appsettings.*.json
+
+# Logs
+*.log
+logs/
+
+# Docker
+.dockerignore
