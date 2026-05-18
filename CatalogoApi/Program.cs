@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 using Serilog;
+using CatalogoMercado.Infrastructure.Context;
+using Microsoft.EntityFrameworkCore;
 
 namespace CatalogoApi
 {
@@ -192,6 +194,11 @@ namespace CatalogoApi
                 }
             });
 
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                db.Database.Migrate();
+            }
 
             app.Run();
         }
