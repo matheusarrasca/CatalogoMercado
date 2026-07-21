@@ -11,30 +11,59 @@ namespace CatalogoMercado.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "RefreshTokenExpirityTime",
-                table: "AspNetUsers");
-
-            migrationBuilder.AddColumn<DateTime>(
-                name: "RefreshTokenExpiryTime",
-                table: "AspNetUsers",
-                type: "timestamp with time zone",
-                nullable: true);
+            migrationBuilder.Sql("""
+                DO $$
+                BEGIN
+                    IF EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name = 'AspNetUsers'
+                          AND column_name = 'RefreshTokenExpirityTime'
+                    ) AND NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name = 'AspNetUsers'
+                          AND column_name = 'RefreshTokenExpiryTime'
+                    ) THEN
+                        ALTER TABLE "AspNetUsers"
+                        RENAME COLUMN "RefreshTokenExpirityTime" TO "RefreshTokenExpiryTime";
+                    ELSIF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name = 'AspNetUsers'
+                          AND column_name = 'RefreshTokenExpiryTime'
+                    ) THEN
+                        ALTER TABLE "AspNetUsers"
+                        ADD COLUMN "RefreshTokenExpiryTime" timestamp with time zone NULL;
+                    END IF;
+                END $$;
+                """);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "RefreshTokenExpiryTime",
-                table: "AspNetUsers");
-
-            migrationBuilder.AddColumn<DateTime>(
-                name: "RefreshTokenExpirityTime",
-                table: "AspNetUsers",
-                type: "timestamp with time zone",
-                nullable: false,
-                defaultValue: new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified));
+            migrationBuilder.Sql("""
+                DO $$
+                BEGIN
+                    IF EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name = 'AspNetUsers'
+                          AND column_name = 'RefreshTokenExpiryTime'
+                    ) AND NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name = 'AspNetUsers'
+                          AND column_name = 'RefreshTokenExpirityTime'
+                    ) THEN
+                        ALTER TABLE "AspNetUsers"
+                        RENAME COLUMN "RefreshTokenExpiryTime" TO "RefreshTokenExpirityTime";
+                    ELSIF NOT EXISTS (
+                        SELECT 1 FROM information_schema.columns
+                        WHERE table_name = 'AspNetUsers'
+                          AND column_name = 'RefreshTokenExpirityTime'
+                    ) THEN
+                        ALTER TABLE "AspNetUsers"
+                        ADD COLUMN "RefreshTokenExpirityTime" timestamp with time zone NOT NULL DEFAULT '-infinity';
+                    END IF;
+                END $$;
+                """);
         }
     }
 }
